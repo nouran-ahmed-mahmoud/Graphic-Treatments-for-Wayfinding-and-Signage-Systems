@@ -3,7 +3,7 @@
   const $ = (s) => document.querySelector(s);
   const icon = (name) => `assets/icons/icon-${name}.svg`;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const screens = ['splash', 'home', 'section', 'item', 'board', 'map', 'route'];
+  const screens = ['intro', 'splash', 'home', 'section', 'item', 'board', 'map', 'route'];
   const sec = (id) => SECTIONS.find((x) => x.id === id);
   // data-layer = اسم الطبقة لما الشاشة تتصدّر لـFigma (ما بيأثرش على شكل الأبليكيشن)
   const goBtn = (secId, layer = 'go') => `<button class="btn-go" data-go="${secId}" data-layer="${layer}">
@@ -16,7 +16,7 @@
 
   function show(name) {
     screens.forEach((s) => { $('#screen-' + s).hidden = s !== name; });
-    $('#tabbar').hidden = name === 'splash';
+    $('#tabbar').hidden = name === 'intro' || name === 'splash';
   }
   function setTab(tab) {
     document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
@@ -179,11 +179,12 @@
 
   /* ---------- التنقل ---------- */
   function route() {
-    const h = location.hash.replace('#', '') || 'home';
+    const h = location.hash.replace('#', '') || 'intro';
     const [page, id] = h.split('/');
     if (page !== 'route') MapView.stop();
     closeSheet();
-    if (page === 'section') { renderSection(id); show('section'); setTab('home'); }
+    if (page === 'intro' || page === 'splash') show(page);
+    else if (page === 'section') { renderSection(id); show('section'); setTab('home'); }
     else if (page === 'item') { renderItem(id, h.split('/')[2]); show('item'); setTab('home'); }
     else if (page === 'board') { show('board'); setTab('board'); }
     else if (page === 'map') { MapView.renderMap(); show('map'); setTab('map'); }
@@ -193,7 +194,6 @@
   window.addEventListener('hashchange', route);
 
   renderHome();
-  // الكفر بيظهر أول ما الأبليكيشن يفتح، وزرار "ابدأ" هو اللي بيودي للرئيسية
-  if (!location.hash) show('splash');
-  else route();
+  // الترتيب: صفحة التعريف ← الكفر ("ابدأ") ← الرئيسية
+  route();
 })();
